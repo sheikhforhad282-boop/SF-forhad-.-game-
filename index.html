@@ -1,0 +1,142 @@
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Farhad vs Riyad Runner</title>
+
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(to top, #111, #333);
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+
+canvas {
+  background: #222;
+  display: block;
+  margin: auto;
+  border: 3px solid white;
+}
+
+h1 {
+  margin: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>????? ????? vs ?????? Runner</h1>
+<p>Space ???? = Jump</p>
+
+<canvas id="game" width="600" height="300"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 50, y: 240, w: 40, h: 40, vy: 0, jumping: false };
+let gravity = 1;
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+
+// jump
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !player.jumping) {
+    player.vy = -15;
+    player.jumping = true;
+  }
+});
+
+// create obstacles
+function spawnObstacle() {
+  obstacles.push({
+    x: 600,
+    y: 250,
+    w: 30,
+    h: 50
+  });
+}
+
+setInterval(spawnObstacle, 1500);
+
+// update game
+function update() {
+  if (gameOver) return;
+
+  // player physics
+  player.y += player.vy;
+  player.vy += gravity;
+
+  if (player.y >= 240) {
+    player.y = 240;
+    player.jumping = false;
+  }
+
+  // move obstacles
+  for (let i = 0; i < obstacles.length; i++) {
+    obstacles[i].x -= 5;
+
+    // collision
+    if (
+      player.x < obstacles[i].x + obstacles[i].w &&
+      player.x + player.w > obstacles[i].x &&
+      player.y < obstacles[i].y + obstacles[i].h &&
+      player.y + player.h > obstacles[i].y
+    ) {
+      gameOver = true;
+    }
+  }
+
+  // remove offscreen
+  obstacles = obstacles.filter(o => o.x > -50);
+
+  score++;
+}
+
+// draw
+function draw() {
+  ctx.clearRect(0, 0, 600, 300);
+
+  // ground
+  ctx.fillStyle = "green";
+  ctx.fillRect(0, 280, 600, 20);
+
+  // player (Farhad)
+  ctx.fillStyle = "yellow";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  ctx.fillText("?????", player.x, player.y - 5);
+
+  // obstacles (Riyad)
+  ctx.fillStyle = "red";
+  obstacles.forEach(o => {
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.fillText("??????", o.x, o.y - 5);
+  });
+
+  // score
+  ctx.fillStyle = "white";
+  ctx.fillText("Score: " + score, 10, 20);
+
+  if (gameOver) {
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("GAME OVER", 200, 150);
+  }
+}
+
+// loop
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
